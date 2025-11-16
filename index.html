@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>💌 Hi Lilith</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Comfortaa', cursive;
+    background: linear-gradient(135deg,#ffe4e6,#fff0f5);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+#bgCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.container {
+    text-align: center;
+    background: rgba(255,240,245,0.95);
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 380px;
+    position: relative;
+    z-index: 1;
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid #ffc0cb;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    padding: 10px 20px;
+    background: linear-gradient(90deg,#ff7eb9,#ff6388);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover { transform: scale(1.05); }
+
+#message {
+    display: none;
+    margin-top: 20px;
+    text-align: left;
+    font-size: 15px;
+    white-space: pre-wrap;
+    position: relative;
+}
+
+.sender {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #ff4f7a;
+    text-align: right;
+}
+
+.heart {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background-color: #ff4f7a;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatUp 5s linear infinite;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0px) scale(1); opacity: 1; }
+    100% { transform: translateY(-500px) scale(1.5); opacity: 0; }
+}
+
+.sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: radial-gradient(circle, #fff0ff, #ffb3c1);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkleAnim 2s infinite;
+}
+
+@keyframes sparkleAnim {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="container" id="loginContainer">
+    <h2>Enter your name, love.</h2>
+    <input type="text" id="receiverName" placeholder="Your Name">
+    <button onclick="checkName()">Open 💌</button>
+</div>
+
+<div class="container" id="messageContainer" style="display:none;">
+    <h2>💌 For my gorgeous, lily •ᴗ•</h2>
+    <div id="message"></div>
+    <div id="sender" class="sender">— Grey Ross</div>
+</div>
+
+<script>
+// Live background
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+for(let i=0;i<100;i++){
+    particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*3+1,
+        dx: (Math.random()-0.5)*0.5,
+        dy: (Math.random()-0.5)*0.5
+    });
+}
+
+function animateBG(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let p of particles){
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = 'rgba(255,200,220,0.5)';
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+
+        if(p.x < 0 || p.x > canvas.width) p.dx*=-1;
+        if(p.y < 0 || p.y > canvas.height) p.dy*=-1;
+    }
+    requestAnimationFrame(animateBG);
+}
+animateBG();
+
+// Message logic
+const receiverRealName = "Lilith";
+const senderName = "Grey Ross";
+
+const loveMessage = `hi love love •ᴗ•
+
+I just wanted you to know that I truly admire you. Even with the distance, you’ve become someone really important to me. I don’t catch feelings easily, but with you it felt natural — no forcing, no pretending. Everything I feel for you is real, love love.
+
+I genuinely care about you, and I appreciate the way you make me feel loved and appreciated. I know nga medyo challenging ni nga situation for the both of us, but we'll get through it, hmmkay?
+
+I love you so much, Lily (◍•ᴗ•◍)
+`;
+
+function checkName() {
+    const inputName = document.getElementById("receiverName").value.trim();
+    if(inputName.toLowerCase() === receiverRealName.toLowerCase()){
+        document.getElementById("loginContainer").style.display = "none";
+        const messageContainer = document.getElementById("messageContainer");
+        messageContainer.style.display = "block";
+
+        const messageDiv = document.getElementById("message");
+        messageDiv.style.display = "block";
+        messageDiv.textContent = "";
+
+        let i=0;
+        function typeWriter(){
+            if(i<loveMessage.length){
+                messageDiv.textContent += loveMessage.charAt(i);
+                i++;
+                setTimeout(typeWriter,25);
+            }
+        }
+        typeWriter();
+
+        document.getElementById("sender").textContent = `— ${senderName}`;
+
+        // Floating hearts
+        setInterval(()=>{
+            const heart = document.createElement("div");
+            heart.className="heart";
+            heart.style.left=Math.random()*window.innerWidth+"px";
+            heart.style.top=window.innerHeight+"px";
+            heart.style.animationDuration=(4+Math.random()*3)+"s";
+            document.body.appendChild(heart);
+            setTimeout(()=>heart.remove(),7000);
+        },500);
+
+        // Sparkles
+        setInterval(()=>{
+            const sparkle = document.createElement("div");
+            sparkle.className="sparkle";
+            sparkle.style.left=Math.random()*window.innerWidth+"px";
+            sparkle.style.top=Math.random()*window.innerHeight+"px";
+            document.body.appendChild(sparkle);
+            setTimeout(()=>sparkle.remove(),2000);
+        },300);
+
+    } else {
+        alert("Sorry, only the person this message is for can open it ❤️");
+    }
+}
+</script>
+
+</body>
+</html>
